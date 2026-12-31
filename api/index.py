@@ -211,13 +211,3 @@ def webhook():
     return jsonify({"ok": True}), 200
 
 
-@app.route("/webhook", methods=["POST"])
-def webhook():
-    data = request.get_json(silent=True) or {}
-    message = data.get("message") or data.get("edited_message")
-    if message and "text" in message:
-        chat_id = message["chat"]["id"]
-        text = message["text"]
-        reply = generate_reply(chat_id, text)
-        send_telegram_message(chat_id, reply)
-    return jsonify({"ok": True}), 200

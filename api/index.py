@@ -191,16 +191,15 @@ def send_telegram_message(chat_id: int, text: str):
     requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=15)
 
 
-@app.route("/", methods=["GET"])
-def home():
-    return "Telegram Restaurant Order Bot is live on Vercel!", 200
-
-
-@app.route("/webhook", methods=["GET", "POST"])
-def webhook():
+@app.route("/", defaults={"path": ""}, methods=["GET", "POST"])
+@app.route("/<path:path>", methods=["GET", "POST"])
+def handle_all(path):
     if request.method == "GET":
-        return "Webhook endpoint is active!", 200
+        if "webhook" in path:
+            return "Webhook endpoint is active!", 200
+        return "Telegram Restaurant Order Bot is live on Vercel!", 200
 
+    # Handle incoming Telegram POST webhook
     data = request.get_json(silent=True) or {}
     message = data.get("message") or data.get("edited_message")
     if message and "text" in message:
@@ -209,5 +208,3 @@ def webhook():
         reply = generate_reply(chat_id, text)
         send_telegram_message(chat_id, reply)
     return jsonify({"ok": True}), 200
-
-
